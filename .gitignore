@@ -4,3 +4,6 @@ data/*.db
 data/*.sqlite
 .env
 .DS_Store
+
+data/*.db-shm
+data/*.db-wal
