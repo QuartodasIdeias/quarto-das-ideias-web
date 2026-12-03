@@ -2,6 +2,7 @@ import path from 'node:path';
 import express from 'express';
 import { createDatabase, sanitizeText } from './db.js';
 import { ingestSocialbotPost, timingSafeSecretMatch } from './socialbotBridge.js';
+import { generateLuziaReply } from './luzia.js';
 
 const PORT = Number.parseInt(process.env.PORT || '3095', 10);
 const N8N_WEBHOOK_SECRET = process.env.N8N_WEBHOOK_SECRET || 'dev_n8n_secret_quartodasideias';
@@ -195,6 +196,58 @@ export function createApp(dbPath) {
       ok: true,
       post: formatPostRow(result.post),
       message: `Post de ${kind} sincronizado do Socialbot para o Blog!`
+    });
+  });
+
+  // ===== Chatbot Luzia =====
+  app.get('/api/chat/history', (req, res) => {
+    const sessionId = sanitizeText(req.query.sessionId || '', 80);
+    if (!sessionId) {
+      return res.json({ messages: [] });
+    }
+    const rows = db.prepare(`
+      SELECT id, role, content, engine, created_at
+      FROM chat_messages
+      WHERE session_id = ?
+      ORDER BY id ASC
+      LIMIT 40
+    `).all(sessionId);
+    return res.json({ messages: rows });
+  });
+
+  app.post('/api/chat/send', async (req, res) => {
+    const sessionId = sanitizeText(req.body?.sessionId || 'anon', 80) || 'anon';
+    const message = sanitizeText(req.body?.message || '', 1500);
+    if (!message) {
+      return res.status(400).json({ error: 'Digite uma mensagem para a Luzia.' });
+    }
+
+    const history = db.prepare(`
+      SELECT role, content
+      FROM chat_messages
+      WHERE session_id = ?
+      ORDER BY id DESC
+      LIMIT 8
+    `).all(sessionId).reverse();
+
+    const now = Date.now();
+    db.prepare(`
+      INSERT INTO chat_messages (session_id, role, content, engine, created_at)
+      VALUES (?, 'user', ?, 'visitor', ?)
+    `).run(sessionId, message, now);
+
+    const { reply, engine } = await generateLuziaReply({ message, sessionId, history });
+
+    const info = db.prepare(`
+      INSERT INTO chat_messages (session_id, role, content, engine, created_at)
+      VALUES (?, 'assistant', ?, ?, ?)
+    `).run(sessionId, reply, engine, Date.now());
+
+    return res.json({
+      ok: true,
+      reply,
+      engine,
+      messageId: info.lastInsertRowid
     });
   });
 

@@ -68,6 +68,15 @@ export function createDatabase(dbPath = DEFAULT_DB_PATH) {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id TEXT NOT NULL,
+      role TEXT NOT NULL,
+      content TEXT NOT NULL,
+      engine TEXT NOT NULL DEFAULT 'luzia-local',
+      created_at INTEGER NOT NULL
+    );
   `);
 
   seedInitialData(db);

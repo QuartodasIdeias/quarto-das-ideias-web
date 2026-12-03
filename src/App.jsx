@@ -22,6 +22,7 @@ import Navbar from './components/Navbar.jsx';
 import ProductCarousel from './components/ProductCarousel.jsx';
 import PromoBanner from './components/PromoBanner.jsx';
 import BlogSection from './components/BlogSection.jsx';
+import LuziaChatWidget from './components/LuziaChatWidget.jsx';
 import {
   WHATSAPP_LINK,
   LIA_VERSIONS,
@@ -552,6 +553,8 @@ export default function App() {
           <div>@oquartodasideias · (81) 97905-0217</div>
         </div>
       </footer>
+
+      <LuziaChatWidget />
     </div>
   );
 }

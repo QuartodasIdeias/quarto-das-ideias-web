@@ -112,3 +112,26 @@ test('POST /api/demo/socialbot-simulate creates live blog post', async () => {
     await srv.close();
   }
 });
+
+test('Chatbot Luzia responds and persists conversation history', async () => {
+  const srv = await startTestServer();
+  try {
+    const sid = 'test_luzia_session';
+    const sendRes = await fetch(`${srv.baseUrl}/api/chat/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: sid, message: 'Quanto custa o Combo 24/7?' })
+    });
+    assert.equal(sendRes.status, 200);
+    const sendData = await sendRes.json();
+    assert.equal(sendData.ok, true);
+    assert.match(sendData.reply, /3\.700|3\.600|3\.400/);
+
+    const histRes = await fetch(`${srv.baseUrl}/api/chat/history?sessionId=${sid}`);
+    assert.equal(histRes.status, 200);
+    const histData = await histRes.json();
+    assert.equal(histData.messages.length, 2);
+  } finally {
+    await srv.close();
+  }
+});
