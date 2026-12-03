@@ -1,0 +1,29 @@
+{
+  "name": "quarto-das-ideias-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "description": "Site institucional e Blog ativo d'O Quarto das Ideias, integrado ao Socialbot/n8n para publicação automática de notícias e propagandas, pronto para Render.",
+  "scripts": {
+    "dev:server": "node --experimental-sqlite server/index.js",
+    "dev:client": "vite",
+    "build": "node scripts/build.js",
+    "start": "node --experimental-sqlite server/index.js",
+    "test": "node --experimental-sqlite --test tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "vite": "^6.2.0"
+  }
+}

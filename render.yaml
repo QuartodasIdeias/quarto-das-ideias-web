@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: quarto-das-ideias
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/public/bootstrap
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3095
+      - key: SITE_URL
+        value: https://quarto-das-ideias.onrender.com
+      - key: WHATSAPP_QUARTODASIDEIAS
+        value: "5581979050217"
+      - key: INSTAGRAM_HANDLE
+        value: oquartodasideias
+      - key: N8N_WEBHOOK_SECRET
+        generateValue: true
+      - key: N8N_EVENT_WEBHOOK_URL
+        value: ""
